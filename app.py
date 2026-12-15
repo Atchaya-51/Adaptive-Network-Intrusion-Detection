@@ -10,7 +10,7 @@ from response import simulate_response
 ROOT = Path(__file__).resolve().parent
 DATA_DIR, MODEL_DIR = ROOT / "dataset", ROOT / "models"
 SAMPLE_DATA = DATA_DIR / "network_traffic.csv"
-CICIDS_DATA = DATA_DIR / "cicids2017_ddos.csv"
+CICIDS_URL = "https://huggingface.co/datasets/mettleatchu/cicids2017-ddos-dataset/resolve/main/cicids2017_ddos.csv"
 SAMPLE_MODEL = MODEL_DIR / "sample_intrusion_model.joblib"
 CICIDS_MODEL = MODEL_DIR / "cicids2017_intrusion_model.joblib"
 
@@ -83,7 +83,9 @@ st.caption("CICIDS2017 dataset-based ML analysis + authorized metadata demo")
 @st.cache_resource
 def get_model(path_string):
     return load_model(Path(path_string))
-
+@st.cache_data(show_spinner=False)
+def load_cicids_dataset():
+    return pd.read_csv(CICIDS_URL, low_memory=False)
 csv_tab, live_tab, about_tab = st.tabs(["📁 Dataset Analysis", "📡 Live Metadata Demo", "ℹ️ About"])
 
 with csv_tab:
@@ -91,10 +93,12 @@ with csv_tab:
     source = st.radio("Choose input", ["CICIDS2017 DDoS dataset", "Sample dataset", "Upload CSV"], horizontal=True)
     df, model_path = None, None
     if source == "CICIDS2017 DDoS dataset":
-        if CICIDS_DATA.exists():
-            df, model_path = pd.read_csv(CICIDS_DATA, low_memory=False), CICIDS_MODEL
-        else:
-            st.info("Copy your extracted CICIDS file into dataset/cicids2017_ddos.csv.")
+        try:
+    with st.spinner("Downloading CICIDS2017 dataset from Hugging Face..."):
+        df = load_cicids_dataset()
+        model_path = CICIDS_MODEL
+except Exception as exc:
+    st.error(f"Dataset download failed: {exc}")
     elif source == "Sample dataset":
         if SAMPLE_DATA.exists():
             df, model_path = pd.read_csv(SAMPLE_DATA), SAMPLE_MODEL
