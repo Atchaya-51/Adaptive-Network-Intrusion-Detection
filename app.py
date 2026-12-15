@@ -89,25 +89,43 @@ def load_cicids_dataset():
 csv_tab, live_tab, about_tab = st.tabs(["📁 Dataset Analysis", "📡 Live Metadata Demo", "ℹ️ About"])
 
 with csv_tab:
-    st.subheader("Machine-learning traffic analysis")
-    source = st.radio("Choose input", ["CICIDS2017 DDoS dataset", "Sample dataset", "Upload CSV"], horizontal=True)
-    df, model_path = None, None
-    if source == "CICIDS2017 DDoS dataset":
-        try:
-    with st.spinner("Downloading CICIDS2017 dataset from Hugging Face..."):
-        df = load_cicids_dataset()
-        model_path = CICIDS_MODEL
-except Exception as exc:
-    st.error(f"Dataset download failed: {exc}")
-    elif source == "Sample dataset":
+    st.subheader("Network Traffic Analysis")
+
+    data_choice = st.radio(
+        "Choose Dataset",
+        ["Sample Dataset", "CICIDS2017 DDoS Dataset", "Upload CSV"],
+        horizontal=True
+    )
+
+    df = None
+    model_path = None
+
+    if data_choice == "Sample Dataset":
         if SAMPLE_DATA.exists():
-            df, model_path = pd.read_csv(SAMPLE_DATA), SAMPLE_MODEL
-    else:
-        uploaded = st.file_uploader("Upload CICIDS2017 CSV or the project's sample-format CSV", type=["csv"])
-        if uploaded is not None:
-            df = pd.read_csv(uploaded, low_memory=False)
-            cols = {str(c).strip().lower() for c in df.columns}
-            model_path = CICIDS_MODEL if "label" in cols and "destination port" in cols else SAMPLE_MODEL
+            df = pd.read_csv(SAMPLE_DATA)
+            model_path = SAMPLE_MODEL
+        else:
+            st.error("Sample dataset not found.")
+
+    elif data_choice == "CICIDS2017 DDoS Dataset":
+        try:
+            with st.spinner("Downloading CICIDS2017 dataset from Hugging Face..."):
+                df = load_cicids_dataset()
+                model_path = CICIDS_MODEL
+        except Exception as exc:
+            st.error(f"Dataset download failed: {exc}")
+
+    elif data_choice == "Upload CSV":
+        uploaded_file = st.file_uploader(
+            "Upload network traffic CSV",
+            type=["csv"]
+        )
+
+        if uploaded_file is not None:
+            df = pd.read_csv(uploaded_file, low_memory=False)
+            model_path = SAMPLE_MODEL
+        else:
+            st.info("Please upload a CSV file.")
 
     if df is not None:
         if model_path is None or not model_path.exists():
