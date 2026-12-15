@@ -1,0 +1,24 @@
+ADAPTIVE NETWORK INTRUSION DETECTION SYSTEM — UPDATED
+
+1. Extract this ZIP and open the extracted folder in VS Code.
+2. Copy your extracted CICIDS2017 file named cicids2017_ddos.csv into the project's dataset folder.
+   Final location: dataset/cicids2017_ddos.csv
+3. Open VS Code Terminal and run:
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   python train_model.py
+   streamlit run app.py
+4. Open the localhost URL shown in the terminal.
+
+Dashboard modes:
+- CICIDS2017 DDoS dataset: trains/uses the CICIDS2017 model.
+- Sample dataset: retains the original synthetic sample and its separate model.
+- Upload CSV: supports the same CICIDS2017 flow columns or the original sample format.
+- Live Metadata Demo: optional, separate, permission-based aggregate metadata demo.
+
+IMPORTANT:
+The CICIDS model is trained only when dataset/cicids2017_ddos.csv is present.
+The supplied DDoS CSV supports BENIGN-vs-DDoS binary classification only.
+Training can take several minutes depending on your computer.
+This is an educational prototype, not production-grade network protection.
